@@ -49,6 +49,14 @@ function dws_change_woocommerce_order_number($order_id)
         $new_order_id = $order_id . "-" . $total_quantity;
     }
 
+    $shipping_methods = $order->get_shipping_methods();
+    foreach ($shipping_methods as $shipping_method) {
+        if (strpos($shipping_method->get_method_id(), 'local_pickup') === 0) {
+            $new_order_id .= "-SZ";
+            break;
+        }
+    }
+
     if (!get_post_meta($order_id, "dws_id_changed")) {
         if ($change) {
             $dws_woo_custom_id_options['jelenlegi_id_0'] = $new_id;

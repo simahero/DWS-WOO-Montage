@@ -148,7 +148,7 @@ function dws_add_to_cart_with_single_image()
         } else {
             // Handle the error as needed
             // For example, you can log the error or display a message
-            error_log('File upload error: ' . $upload['error']);
+            // wp_send_json_error('File upload error: ' . $upload['error']);
         }
     }
 

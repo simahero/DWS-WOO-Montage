@@ -8,28 +8,6 @@ add_action('woocommerce_before_add_to_cart_quantity', function () {
     echo '<div id="dws-woo-cropper" ></div>';
 }, 10, 0);
 
-add_filter('woocommerce_single_product_image_thumbnail_html', 'new_product_image', 10, 2);
-function new_product_image($html, $post_thumbnail_id)
-{
-    global $post;
-    $svg_url = get_post_meta($post->ID, '_dws_svg_url', true);
-    $placeholder_url = get_post_meta($post->ID, '_dws_placeholder_url', true);
-    $svg_css = get_post_meta($post->ID, '_dws_svg_css', true);
-
-    $svg_url = dws_get_path_from_url($svg_url);
-
-    if ($svg_url) {
-        $svg_content = file_get_contents($svg_url);
-
-        if ((bool)$placeholder_url) {
-            $html = '<div id="dws-woo-cropper-markup"><img src="' . $placeholder_url . '" /><div style="position: absolute;' . $svg_css . '">' . $svg_content . '</div></div>';
-        } else {
-            $html .= '<div id="dws-woo-cropper-markup" style="display: none !important;">' . $svg_content . '</div>';
-        }
-    }
-    return $html;
-}
-
 add_action('woocommerce_product_options_advanced', 'dws_woocommerce_product_custom_fields');
 function dws_woocommerce_product_custom_fields()
 {
@@ -151,6 +129,35 @@ function dws_custom_replace_add_to_cart_button($html, $product)
     return $html;
 }
 
+add_filter('woocommerce_order_item_get_formatted_meta_data', 'dws_change_formatted_meta_data', 99, 2);
+function dws_change_formatted_meta_data($formatted_meta, $item)
+{
+    if (!(is_admin())) return;
+    return $formatted_meta;
+}
+
+add_filter('woocommerce_single_product_image_thumbnail_html', 'new_product_image', 10, 2);
+function new_product_image($html, $post_thumbnail_id)
+{
+    global $post;
+    $svg_url = get_post_meta($post->ID, '_dws_svg_url', true);
+    $placeholder_url = get_post_meta($post->ID, '_dws_placeholder_url', true);
+    $svg_css = get_post_meta($post->ID, '_dws_svg_css', true);
+
+    $svg_url = dws_get_path_from_url($svg_url);
+
+    if ($svg_url) {
+        $svg_content = file_get_contents($svg_url);
+
+        if ((bool)$placeholder_url) {
+            $html = '<div id="dws-woo-cropper-markup"><img src="' . $placeholder_url . '" /><div style="position: absolute;' . $svg_css . '">' . $svg_content . '</div></div>';
+        } else {
+            $html .= '<div id="dws-woo-cropper-markup" style="display: none !important;">' . $svg_content . '</div>';
+        }
+    }
+    return $html;
+}
+
 add_filter('woocommerce_cart_item_thumbnail', 'dws_change_cart_product_image', 99, 3);
 function dws_change_cart_product_image($image, $cart_item, $cart_item_key)
 {
@@ -166,11 +173,4 @@ function dws_change_cart_product_image($image, $cart_item, $cart_item_key)
     }
 
     return $image;
-}
-
-add_filter('woocommerce_order_item_get_formatted_meta_data', 'dws_change_formatted_meta_data', 99, 2);
-function dws_change_formatted_meta_data($formatted_meta, $item)
-{
-    if (!(is_admin())) return;
-    return $formatted_meta;
 }
